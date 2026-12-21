@@ -7,11 +7,9 @@ dataset:
 preprocess:
   drop_missing: true
   drop_duplicates: true
-  normalize_numeric: true
-  categorical_encoding: "onehot"
 
 split:
-  train_ratio: 0.7
+  train_ratio: 0.70
   val_ratio: 0.15
   test_ratio: 0.15
   stratify: true
@@ -19,8 +17,10 @@ split:
 model:
   n_estimators: 150
   max_depth: 12
-  random_state: 42
+  min_samples_split: 2
+  min_samples_leaf: 1
+  class_weight: "balanced"
 
 training:
-  experiment_name: "adult-income-classification"
+  experiment_name: "adult-income-dvc-mlflow"
   tracking_uri: "./mlruns"

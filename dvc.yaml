@@ -1,4 +1,13 @@
 stages:
+  download:
+    cmd: python src/data/download.py
+    deps:
+      - src/data/download.py
+    params:
+      - dataset
+    outs:
+      - data/raw/adult.csv
+
   preprocess:
     cmd: python src/data/preprocess.py
     deps:
@@ -7,14 +16,13 @@ stages:
     params:
       - preprocess
     outs:
-      - data/processed/adult.csv
-      - data/processed/preprocessor.joblib
+      - data/processed/adult_clean.csv
 
   split:
     cmd: python src/data/split.py
     deps:
       - src/data/split.py
-      - data/processed/adult.csv
+      - data/processed/adult_clean.csv
     params:
       - seed
       - split
@@ -30,6 +38,7 @@ stages:
       - data/splits/train.csv
       - data/splits/val.csv
     params:
+      - seed
       - model
       - training
     metrics:

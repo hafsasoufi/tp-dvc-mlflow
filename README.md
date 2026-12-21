@@ -1,28 +1,22 @@
 # TP DVC + MLflow — Adult Income
 
-Projet de classification binaire utilisant le dataset **Adult Income** de l'UCI Machine Learning Repository. L'objectif est de prédire si le revenu annuel est `>50K` ou `<=50K`.
+Projet de classification binaire à partir du dataset Adult Income (UCI). Le modèle prédit si le revenu est `>50K` (1) ou `<=50K` (0).
 
-## Structure
+## 1. Structure
 
-```text
-tp-dvc-mlflow/
-├── params.yaml
-├── dvc.yaml
-├── pyproject.toml
-├── src/
-│   ├── data/
-│   │   ├── download.py
-│   │   ├── preprocess.py
-│   │   └── split.py
-│   ├── train/train.py
-│   └── infer/predict.py
-├── data/{raw,processed,splits}/
-├── models/
-├── reports/
-└── mlruns/
-```
+- `params.yaml` : paramètres du dataset, du nettoyage, du split et du modèle.
+- `dvc.yaml` : pipeline reproductible (download → preprocess → split → train).
+- `src/data/download.py` : téléchargement du dataset.
+- `src/data/preprocess.py` : nettoyage et harmonisation de la cible.
+- `src/data/split.py` : séparation stratifiée train/validation/test.
+- `src/train/train.py` : pipeline sklearn, entraînement et suivi MLflow.
+- `src/infer/predict.py` : exemple de prédiction.
+- `reports/` : métriques et rapport de classification.
+- `models/` : modèle sauvegardé.
 
-## Installation — Windows PowerShell
+## 2. Installation — Windows PowerShell
+
+Depuis le dossier racine :
 
 ```powershell
 py -m venv .venv
@@ -31,65 +25,65 @@ python -m pip install --upgrade pip
 pip install -e .
 ```
 
-## Initialiser Git et DVC
+Si l'activation PowerShell est bloquée, vous pouvez lancer directement :
+`\.venv\Scripts\python.exe -m pip install -e .`
 
-À faire une seule fois dans le dossier du projet :
+## 3. Initialisation Git et DVC (une seule fois)
 
 ```powershell
 git init
 dvc init
 ```
 
-## Exécuter le pipeline
+Ne relancez pas `git init` ou `dvc init` si les dossiers `.git` et `.dvc` existent déjà.
+
+## 4. Exécuter le pipeline complet
 
 ```powershell
 dvc repro
 ```
 
-Le téléchargement du dataset est une étape manuelle suivie par DVC avec un fichier `.dvc`. Le pipeline exécute ensuite le preprocessing/encodage → split train/validation/test → entraînement et évaluation.
+DVC exécute les étapes dans l'ordre et met les sorties en cache. Le premier lancement télécharge le dataset depuis UCI.
 
-## Télécharger et suivre le dataset brut avec DVC
+## 5. Consulter MLflow
 
-Télécharger le dataset, puis créer son fichier de suivi DVC :
-
-```powershell
-python src/data/download.py
-dvc add data/raw/adult.csv
-git add -A
-git commit -m "Track raw Adult dataset with DVC"
-```
-
-Le dataset est suivi par `data/raw/adult.csv.dvc` ; le CSV lui-même reste dans le cache DVC et n'est pas ajouté directement à Git. Le stage `preprocess` dépend de ce fichier suivi.
-
-Après l'initialisation de Git et DVC, le pipeline peut être exécuté avec :
-
-```powershell
-dvc repro
-```
-
-## MLflow UI
+Dans un deuxième terminal, toujours à la racine du projet :
 
 ```powershell
 mlflow ui --backend-store-uri ./mlruns --host 127.0.0.1 --port 5000
 ```
 
-Puis ouvrir http://127.0.0.1:5000.
+Ouvrir ensuite http://127.0.0.1:5000.
 
-## Prédiction
+## 6. Prédire un exemple
 
 ```powershell
 python src/infer/predict.py
 ```
 
-Le script utilise un exemple intégré. Pour un nouvel individu, modifier les valeurs de l'exemple dans `predict.py`.
-
-## Commandes utiles
+## 7. Vérifications utiles
 
 ```powershell
 dvc status
 dvc dag
 dvc metrics show
-dvc repro
 ```
 
-Modifiez `params.yaml` pour tester d'autres paramètres. DVC recalculera les étapes affectées.
+## 8. Git et partage DVC
+
+Après le premier `dvc repro` :
+
+```powershell
+git status
+git add -A
+git commit -m "Add DVC MLflow Adult Income pipeline"
+```
+
+Pour sauvegarder les données DVC hors du dépôt Git, configurez un remote DVC (exemple à adapter) :
+
+```powershell
+dvc remote add -d storage <URL_DU_STOCKAGE>
+dvc push
+```
+
+Le dataset et les sorties suivies par DVC ne sont pas à committer directement dans Git. Git versionne `dvc.yaml`, `params.yaml` et les fichiers `.dvc`/métadonnées DVC.

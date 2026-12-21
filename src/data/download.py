@@ -11,26 +11,25 @@ COLUMNS = [
 ]
 
 
-def main():
+def main() -> None:
     with (ROOT / "params.yaml").open(encoding="utf-8") as f:
         params = yaml.safe_load(f)
 
-    url = params["dataset"]["url"]
-    filename = params["dataset"]["raw_filename"]
-    output = ROOT / "data" / "raw" / filename
+    output = ROOT / "data" / "raw" / params["dataset"]["raw_filename"]
     output.parent.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(
-        url,
+        params["dataset"]["url"],
         header=None,
         names=COLUMNS,
         skipinitialspace=True,
         na_values=["?", " ?"],
+        skip_blank_lines=True,
     )
-    # The UCI file may contain trailing blank lines; discard fully empty records.
     df = df.dropna(how="all")
     df.to_csv(output, index=False)
-    print(f"Dataset téléchargé : {output} — {len(df)} lignes, {len(df.columns)} colonnes")
+    print(f"[download] Fichier : {output}")
+    print(f"[download] Dimensions : {df.shape}")
 
 
 if __name__ == "__main__":
