@@ -1,0 +1,39 @@
+stages:
+  preprocess:
+    cmd: python src/data/preprocess.py
+    deps:
+      - src/data/preprocess.py
+      - data/raw/adult.csv
+    params:
+      - preprocess
+    outs:
+      - data/processed/adult.csv
+      - data/processed/preprocessor.joblib
+
+  split:
+    cmd: python src/data/split.py
+    deps:
+      - src/data/split.py
+      - data/processed/adult.csv
+    params:
+      - seed
+      - split
+    outs:
+      - data/splits/train.csv
+      - data/splits/val.csv
+      - data/splits/test.csv
+
+  train:
+    cmd: python src/train/train.py
+    deps:
+      - src/train/train.py
+      - data/splits/train.csv
+      - data/splits/val.csv
+    params:
+      - model
+      - training
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    outs:
+      - models/model.joblib

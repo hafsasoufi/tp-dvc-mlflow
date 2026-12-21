@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+mlruns/
+.dvc/cache/
+data/raw/*
+!data/raw/.gitignore
+!data/raw/*.dvc
+data/processed/
+data/splits/
+models/*.joblib
+reports/metrics.json
